@@ -1,0 +1,62 @@
+; SPDX-License-Identifier: GPL-2.0-only
+; BDA driver for the Xbox One TV tuner (045e:02d5). Test signature.
+
+[Version]
+Signature="$WINDOWS NT$"
+Class=MEDIA
+ClassGuid={4d36e96c-e325-11ce-bfc1-08002be10318}
+Provider=%Provider%
+CatalogFile=xbtvbda.cat
+DriverVer=12/15/2026,1.0.0.5
+PnpLockdown=1
+
+[SourceDisksNames]
+1=%Disk%
+
+[SourceDisksFiles]
+xbtvbda.sys=1
+
+[DestinationDirs]
+DefaultDestDir=13
+
+[Manufacturer]
+%Provider%=Models,NTamd64.10.0...16299
+
+[Models.NTamd64.10.0...16299]
+%DeviceName%=XbTv, USB\VID_045E&PID_02D5
+
+[XbTv.NT]
+Include=ks.inf, bda.inf
+Needs=KS.Registration, BDA.Installation
+CopyFiles=XbTv.Files
+
+[XbTv.Files]
+xbtvbda.sys
+
+[XbTv.NT.Services]
+AddService=xbtvbda, 0x00000002, XbTv.Service
+
+[XbTv.Service]
+ServiceType=1
+StartType=3
+ErrorControl=1
+ServiceBinary=%13%\xbtvbda.sys
+
+[XbTv.NT.Interfaces]
+; the reference string is GuidFilterReference in xbtvbda.c
+AddInterface=%KSCATEGORY_BDA_NETWORK_TUNER%, %FilterReference%, XbTv.Interface
+
+[XbTv.Interface]
+AddReg=XbTv.Interface.AddReg
+
+[XbTv.Interface.AddReg]
+HKR,,CLSID,,%ProxyClsid%
+HKR,,FriendlyName,,%DeviceName%
+
+[Strings]
+Provider="XbTv"
+Disk="XbTv driver disk"
+DeviceName="Xbox One TV Tuner (BDA)"
+KSCATEGORY_BDA_NETWORK_TUNER="{71985F48-1CA1-11d3-9CC8-00C04F7971E0}"
+FilterReference="{6B1E7C52-3F0A-4D7E-9C41-8A5D2E90B7F4}"
+ProxyClsid="{17CCA71B-ECD7-11D0-B908-00A0C9223196}"
